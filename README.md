@@ -54,6 +54,7 @@ v1 loads the **Fuzzles** collection (1,806 minted). Lost Fuzzles and Stowaways a
 | `fur` | `auto` | `auto`: real fur where the browser can (WebGPU), static fur elsewhere. `static`: static fur everywhere (lighter; for weak devices). `real`: real fur where possible. `none`: no fur |
 | `furdensity` | `1` | `0.05` to `1`: the share of static fur strands drawn, each one wider to keep the coat. Without it the embed thins the static fur by itself on a device drawing under 24 fps |
 | `gpu` | | `webgl2`: never use WebGPU in this frame (the static fur path; a way out if a device's WebGPU misbehaves) |
+| `bloom` | off | `1`: keep the app room's bloom. Off by default: on the web it only ever turned the tips of crystal ears and wings into glowing stars |
 | `furdata` | `bundles/<build stamp>/fur` | where the static fur files are, if you host them elsewhere |
 
 `allow="autoplay"` lets the Fuzzle's voice play once the user has clicked anywhere on your page.
