@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzzle embed demo</title>
+<!-- Revival web embed demo (2026-09-30): a stand-in for the partner's chat page. The PAGE talks to the brain (ai.fuzzleprime.com
+     /chat, then /tts) and hands the reply to the embed with fuzzle-embed.js, exactly as the partner's platform will. -->
+<style>
+  :root { --bg: #2d2945; --panel: #37325a; --line: #4a4474; --text: #efeaff; --dim: #b3aad6; --accent: #b99cff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { display: flex; gap: 20px; padding: 20px; align-items: flex-start; flex-wrap: wrap; max-width: 1100px; margin: 0 auto; }
+  #fuzzle { width: 420px; height: 560px; max-width: 100%; flex: none; border-radius: 14px; overflow: hidden; background: var(--bg); }
+  .side { flex: 1 1 360px; min-width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  input, select, button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  button { cursor: pointer; background: #5b4bb0; border-color: #6d5cd0; }
+  button:disabled { opacity: .5; cursor: default; }
+  #chat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; height: 330px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 85%; padding: 8px 11px; border-radius: 11px; white-space: pre-wrap; }
+  .you { align-self: flex-end; background: #5b4bb0; }
+  .fz { align-self: flex-start; background: #463f73; }
+  .sys { align-self: center; color: var(--dim); font-size: 13px; }
+  #say { flex: 1; }
+  #status { color: var(--dim); font-size: 13px; min-height: 1.4em; }
+  details { color: var(--dim); font-size: 13px; }
+  #log { font: 12px/1.35 ui-monospace, Menlo, monospace; max-height: 180px; overflow: auto; white-space: pre-wrap; background: #231f38; border-radius: 9px; padding: 8px; margin-top: 6px; }
+  label { color: var(--dim); font-size: 13px; }
+  #id { width: 90px; }
+  #brain, #embed { width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <div id="fuzzle"></div>
+  <div class="side">
+    <div class="row">
+      <label for="collection">Collection</label>
+      <select id="collection"><option value="fuzzles">Fuzzles</option></select>
+      <label for="id">Id</label>
+      <input id="id" inputmode="numeric" value="710">
+      <button id="load">Load</button>
+      <button id="random" title="A random minted Fuzzle">Random</button>
+    </div>
+    <div id="chat" aria-live="polite"></div>
+    <form class="row" id="form">
+      <input id="say" autocomplete="off" placeholder="Say something to your Fuzzle (try: can you wave?)">
+      <button id="send">Send</button>
+    </form>
+    <div id="status"></div>
+    <details>
+      <summary>Settings and events</summary>
+      <div class="row" style="margin-top:8px"><label for="brain">Brain</label><input id="brain" value="https://ai.fuzzleprime.com"></div>
+      <div class="row" style="margin-top:6px"><label for="embed">Embed</label><input id="embed"></div>
+      <div id="log"></div>
+    </details>
+  </div>
+</main>
+<script src="fuzzle-embed.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = new URLSearchParams(location.search);
+  var embedSrc = qs.get('embed') || new URL('./', location.href).href;
+  $('embed').value = embedSrc;
+  if (qs.get('id')) $('id').value = qs.get('id');
+  if (qs.get('brain')) $('brain').value = qs.get('brain');
+  var sid = Math.random().toString(16).slice(2, 10);
+  var history = [], busy = false, current = null;
+
+  function log(s) { var l = $('log'); l.textContent += new Date().toLocaleTimeString() + '  ' + s + '\n'; l.scrollTop = l.scrollHeight; }
+  function bubble(cls, text) { var d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; $('chat').appendChild(d); $('chat').scrollTop = 1e9; return d; }
+  function status(s) { $('status').textContent = s || ''; }
+
+  var fz = FuzzleEmbed.mount('#fuzzle', { src: embedSrc, collection: 'fuzzles', id: $('id').value, bg: '#2d2945', room: qs.get('room') || undefined, bundles: qs.get('bundles') || undefined });
+  fz.on('*', function (e) { if (e.type !== 'fuzzle:progress' && e.type !== 'fuzzle:boot') log(JSON.stringify(e)); });
+  fz.on('boot', function (e) { status('Starting the Fuzzle player ' + Math.round(e.progress * 100) + '%'); });
+  fz.on('progress', function (e) { status('Fetching Fuzzle #' + e.id + ': ' + e.parts + ' of ' + e.of + ' parts' + (e.totalBytes ? ', ' + (e.bytes / 1048576).toFixed(1) + ' of ' + (e.totalBytes / 1048576).toFixed(1) + ' MB' : '')); });
+  fz.on('loaded', function (e) { current = e; history = []; status(e.name + ' is here (' + e.personality + ', ' + e.seconds + ' s).'); bubble('sys', e.name + ' joined'); });
+  fz.on('speaking', function (e) { if (e.on && !e.audible) status('Speaking without sound: click anywhere on this page once to let the browser play audio.'); });
+  fz.on('error', function (e) { status('Error ' + e.code + ': ' + e.message); });
+
+  function load(id) { if (!id) return; $('id').value = id; status('Loading Fuzzle #' + id + '...'); fz.load($('collection').value, id); }
+  $('load').onclick = function () { load($('id').value.trim()); };
+  var minted = null;
+  $('random').onclick = function () {
+    var pick = function () { load(minted[Math.floor(Math.random() * minted.length)]); };
+    if (minted) return pick();
+    fetch('https://play.fuzzleprime.com/data/fuzzles.json').then(function (r) { return r.json(); })
+      .then(function (d) { minted = Object.keys(d.tokens || d); pick(); })
+      .catch(function () { load(String(1 + Math.floor(Math.random() * 1806))); });
+  };
+
+  $('form').onsubmit = function (ev) {
+    ev.preventDefault();
+    var text = $('say').value.trim();
+    if (!text || busy) return;
+    $('say').value = '';
+    talk(text);
+  };
+
+  function withTimeout(p, ms, what) { return Promise.race([p, new Promise(function (_, rej) { setTimeout(function () { rej(new Error(what + ' took over ' + ms / 1000 + ' s')); }, ms); })]); }
+
+  function talk(text) {
+    busy = true; $('send').disabled = true;
+    bubble('you', text);
+    var id = String(current ? current.id : $('id').value);
+    var brain = $('brain').value.replace(/\/+$/, '');
+    fz.think(true);
+    status('Fuzzle is thinking... (a cold brain can take up to 3 minutes to wake)');
+    var t0 = performance.now(), reply, action;
+    var body = { messages: history.concat([{ role: 'user', content: text }]), fuzzle: { mint_id: id, experience: 'GetToKnowFuzzle_A', session_id: sid } };
+    withTimeout(fetch(brain + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), 240000, 'the brain')
+      .then(function (r) { if (!r.ok) throw new Error('chat ' + r.status); return r.json(); })
+      .then(function (chat) {
+        reply = chat.choices[0].message.content;
+        action = chat.fuzzle && chat.fuzzle.action;
+        log('chat ' + Math.round(performance.now() - t0) + ' ms' + (action ? ' action=' + action : '') + (chat.fuzzle && chat.fuzzle.waking ? ' (waking)' : ''));
+        history.push({ role: 'user', content: text }, { role: 'assistant', content: reply });
+        return fetch(brain + '/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: reply, mint_id: id }) });
+      })
+      .then(function (r) { if (!r.ok) throw new Error('tts ' + r.status); return r.arrayBuffer(); })
+      .then(function (wav) {
+        log('tts ' + wav.byteLength + ' bytes, ' + Math.round(performance.now() - t0) + ' ms total');
+        fz.say(reply, wav, action);
+        bubble('fz', reply);
+        status('');
+      })
+      .catch(function (e) {
+        fz.think(false);
+        if (reply) { fz.say(reply, null, action); bubble('fz', reply); }
+        status('Could not reach the brain: ' + e.message);
+      })
+      .then(function () { busy = false; $('send').disabled = false; $('say').focus(); });
+  }
+})();
+</script>
+</body>
+</html>

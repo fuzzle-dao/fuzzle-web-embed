@@ -1,0 +1,5 @@
+# The built web embed: large binaries, stored whole (no text diffs, no delta search).
+*.bundle binary -delta
+*.fur binary -delta
+*.unityweb binary -delta
+*.bin binary -delta

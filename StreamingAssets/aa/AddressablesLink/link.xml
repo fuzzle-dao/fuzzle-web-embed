@@ -1,0 +1,80 @@
+<linker>
+  <assembly fullname="Assembly-CSharp, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="EmoteR_ManualEmote" preserve="all" />
+    <type fullname="FluffyGroomingTool.FurRenderer" preserve="all" />
+    <type fullname="FurContainer" preserve="all" />
+    <type fullname="Fuzzles.EyeColor" preserve="all" />
+    <type fullname="Fuzzles.FuzzleCo" preserve="all" />
+    <type fullname="Fuzzles.FuzzleTexture" preserve="all" />
+    <type fullname="Fuzzles.Groom" preserve="all" />
+    <type fullname="Fuzzles.TTSSettings" preserve="all" />
+    <type fullname="Fuzzles.FuzzleTextureAssets" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.CardMeshProperties" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.FurLodProperties" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.FurRendererSettings" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.HairStrand" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.HairStrandLayer" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.HeadersExpanded" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.WindProperties" preserve="nothing" serialized="true" />
+    <type fullname="Fuzzles.FuzzleCo/AppendageTransformMap" preserve="nothing" serialized="true" />
+    <type fullname="VerletSimulationSettings" preserve="nothing" serialized="true" />
+    <type fullname="Fuzzles.EyeColorAssets" preserve="nothing" serialized="true" />
+    <type fullname="Fuzzles.GroomAssets" preserve="nothing" serialized="true" />
+    <type fullname="FluffyGroomingTool.ClumpModifierLayer" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="SALSA-LipSync, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="CrazyMinnow.SALSA.Emoter" preserve="all" />
+    <type fullname="CrazyMinnow.SALSA.Eyes" preserve="all" />
+    <type fullname="CrazyMinnow.SALSA.QueueProcessor" preserve="all" />
+    <type fullname="CrazyMinnow.SALSA.Salsa" preserve="all" />
+    <type fullname="CrazyMinnow.SALSA.SalsaAdvancedDynamicsSilenceAnalyzer" preserve="all" />
+    <type fullname="CrazyMinnow.SALSA.EmoteExpression" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.Expression" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.ExpressionComponent" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.EyesExpression" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.InspectorControllerHelperData" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.LipsyncExpression" preserve="nothing" serialized="true" />
+    <type fullname="CrazyMinnow.SALSA.TformBase" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.Avatar" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AudioSource" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.ComputeShader" preserve="all" />
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.Material" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Texture2D" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.Events.PersistentCallGroup" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.UnityEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Matrix4x4" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Quaternion" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Vector2" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Vector3" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Vector4" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.BoxCollider" preserve="all" />
+  </assembly>
+</linker>

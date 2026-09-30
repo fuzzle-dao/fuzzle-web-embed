@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Fuzzle</title>
+<!-- Revival web embed (2026-09-30), WebGL template "FuzzleEmbed". The page that runs inside the partner's iframe: one canvas in the
+     page colour, nothing else (no menus, bubbles or buttons). It forwards the parent page's messages to the player and the player's
+     events to the parent. Contract: web-embed/README.md in fuzzle-dao/fuzzle-app.
+       parent -> embed: fuzzle:load {collection, id}  fuzzle:say {text, wav, action?, mute?}  fuzzle:stop  fuzzle:think {on}
+       embed -> parent: fuzzle:boot {progress}  fuzzle:ready  fuzzle:progress  fuzzle:loaded  fuzzle:speaking {on}  fuzzle:error {code}
+     URL: ?collection=fuzzles&id=710&bg=2d2945&room=floor|app|none&origin=https://your.site&bundles=<url>
+          &fur=auto|real|static|none&furdensity=0.05..1&gpu=webgl2 (never WebGPU: the static fur path, also a way out for a bad driver) -->
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #2d2945; }
+  #fuzzle-canvas { display: block; width: 100%; height: 100%; outline: none; background: transparent; }
+</style>
+</head>
+<body>
+<canvas id="fuzzle-canvas" tabindex="-1"></canvas>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var bg = (q.get('bg') || '2d2945').replace(/[^0-9a-fA-F]/g, '');
+  if (bg.length === 6 || bg.length === 3) document.documentElement.style.background = document.body.style.background = '#' + bg;
+  var origin = q.get('origin') || '*';
+  var isFramed = window.parent && window.parent !== window;
+  var host = window.FuzzleEmbedHost = { unity: null, ready: false, queue: [], origin: origin, version: 'embed-1' };
+
+  // ?gpu=webgl2: the player never sees WebGPU in this frame, so it starts on WebGL 2 and the Fuzzle wears his static fur (PATCHES #62)
+  if ((q.get('gpu') || '').toLowerCase() === 'webgl2') {
+    try { Object.defineProperty(Navigator.prototype, 'gpu', { get: function () { return undefined; }, configurable: true }); } catch (e) {}
+    try { Object.defineProperty(navigator, 'gpu', { get: function () { return undefined; }, configurable: true }); } catch (e) {}
+    console.log('[FuzzleEmbed] gpu=webgl2: WebGPU hidden, navigator.gpu = ' + navigator.gpu);
+  }
+
+  function post(msg) {
+    try { if (isFramed) window.parent.postMessage(msg, origin); } catch (e) { console.warn('[FuzzleEmbed] postMessage failed', e); }
+    try { window.dispatchEvent(new CustomEvent('fuzzle', { detail: msg })); } catch (e) {}
+  }
+  host.post = post;
+
+  // called by Plugins/FuzzleEmbed.jslib with every event the player sends
+  host.emit = function (json) {
+    var msg; try { msg = JSON.parse(json); } catch (e) { return; }
+    if (msg.type === 'fuzzle:ready') { host.ready = true; flush(); }
+    post(msg);
+  };
+
+  function send(method, obj) {
+    if (!host.unity || !host.ready) { host.queue.push([method, obj]); return; }
+    host.unity.SendMessage('FuzzleEmbed', method, JSON.stringify(obj || {}));
+  }
+  function flush() { var q2 = host.queue; host.queue = []; q2.forEach(function (x) { send(x[0], x[1]); }); }
+
+  function toBase64(bytes) {
+    var s = '', CH = 0x8000;
+    for (var i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    return btoa(s);
+  }
+  // the WAV may come as an ArrayBuffer (transferred), a typed array, a Blob, a base64 string or a URL (wavUrl)
+  function wavToBase64(d) {
+    if (d.wavUrl) return fetch(d.wavUrl).then(function (r) { if (!r.ok) throw new Error('wavUrl ' + r.status); return r.arrayBuffer(); }).then(function (b) { return toBase64(new Uint8Array(b)); });
+    var w = d.wav;
+    if (!w) return Promise.resolve(null);
+    if (typeof w === 'string') return Promise.resolve(w.replace(/^data:[^,]*,/, ''));
+    if (w instanceof ArrayBuffer) return Promise.resolve(toBase64(new Uint8Array(w)));
+    if (ArrayBuffer.isView(w)) return Promise.resolve(toBase64(new Uint8Array(w.buffer, w.byteOffset, w.byteLength)));
+    if (typeof Blob !== 'undefined' && w instanceof Blob) return w.arrayBuffer().then(function (b) { return toBase64(new Uint8Array(b)); });
+    return Promise.reject(new Error('wav must be an ArrayBuffer, a typed array, a Blob, a base64 string or wavUrl'));
+  }
+
+  host.handle = function (d) {
+    if (!d || typeof d.type !== 'string' || d.type.indexOf('fuzzle:') !== 0) return;
+    switch (d.type) {
+      case 'fuzzle:load': send('JsLoad', { collection: d.collection || 'fuzzles', id: String(d.id == null ? '' : d.id) }); break;
+      case 'fuzzle:say':
+        wavToBase64(d).then(function (b64) {
+          var o = { text: d.text || '', mute: !!d.mute };
+          if (b64) o.wav = b64;
+          if (d.action) o.action = String(d.action);
+          send('JsSay', o);
+        }).catch(function (e) { post({ type: 'fuzzle:error', code: 'bad-wav', message: String(e && e.message || e) }); });
+        break;
+      case 'fuzzle:stop': send('JsStop', {}); break;
+      case 'fuzzle:think': send('JsThink', { on: d.on !== false }); break;
+      case 'fuzzle:ping': post({ type: 'fuzzle:pong', ready: host.ready, version: host.version }); break;
+    }
+  };
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window.parent && ev.source !== window) return; // only the page that embeds us
+    if (origin !== '*' && ev.origin !== origin) return;
+    host.handle(ev.data);
+  });
+  // standalone use (the page opened on its own): FuzzleEmbedHost.say('hi', arrayBuffer)
+  host.load = function (collection, id) { host.handle({ type: 'fuzzle:load', collection: collection, id: id }); };
+  host.say = function (text, wav, action) { host.handle({ type: 'fuzzle:say', text: text, wav: wav, action: action }); };
+
+  var canvas = document.getElementById('fuzzle-canvas');
+  // a phone short of memory (or a GPU reset) takes the WebGL context away: the page hears it and can reload the frame
+  canvas.addEventListener('webglcontextlost', function () {
+    post({ type: 'fuzzle:error', code: 'context-lost', message: 'the browser took the graphics context away (low memory or a GPU reset): reload the frame' });
+  }, false);
+  var script = document.createElement('script');
+  script.src = 'Build/site.loader.js';
+  script.onerror = function () { post({ type: 'fuzzle:error', code: 'boot-failed', message: 'the player loader did not load' }); };
+  script.onload = function () {
+    post({ type: 'fuzzle:boot', progress: 0 });
+    createUnityInstance(canvas, {
+      arguments: [],
+      dataUrl: 'Build/site.data.unityweb',
+      frameworkUrl: 'Build/site.framework.js.unityweb',
+      codeUrl: 'Build/site.wasm.unityweb',
+      streamingAssetsUrl: 'StreamingAssets',
+      companyName: "weaverinteractive",
+      productName: "Fuzzle",
+      productVersion: "1.0.1",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      showBanner: function (msg, type) { if (type === 'error') post({ type: 'fuzzle:error', code: 'player', message: String(msg) }); else console.warn('[FuzzleEmbed] ' + msg); }
+    }, function (p) { post({ type: 'fuzzle:boot', progress: Math.round(p * 1000) / 1000 }); })
+      .then(function (inst) { host.unity = inst; if (host.ready) flush(); })
+      .catch(function (m) { post({ type: 'fuzzle:error', code: 'boot-failed', message: String(m) }); });
+  };
+  document.body.appendChild(script);
+})();
+</script>
+</body>
+</html>
