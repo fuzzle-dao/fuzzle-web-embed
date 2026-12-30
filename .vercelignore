@@ -1,0 +1,2 @@
+# v2 art is ~1.7 GB; Vercel cannot host it. Use Cloudflare Pages (docs/DEPLOY.md).
+bundles/**

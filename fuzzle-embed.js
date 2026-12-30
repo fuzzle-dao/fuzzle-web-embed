@@ -39,6 +39,7 @@
     iframe.src = src;
     iframe.title = opts.title || 'Fuzzle';
     iframe.allow = 'autoplay';               // sound without a click inside the frame, once the page has had one
+    iframe.setAttribute('credentialless', ''); // required when parent page uses COEP credentialless (/chat)
     iframe.setAttribute('loading', 'eager');
     iframe.style.cssText = 'border:0;width:100%;height:100%;display:block;background:#' + bg + ';color-scheme:normal';
     el.appendChild(iframe);
