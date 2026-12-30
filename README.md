@@ -1,5 +1,7 @@
 # Fuzzle web embed (v2)
 
+> **Public repo** — asset bundles are served via CDN for play and partners. See [`docs/PUBLIC-REPO.md`](docs/PUBLIC-REPO.md) for what that exposes and what it does not.
+
 A talking Fuzzle for a web page. The page puts it in an iframe, names the Fuzzle, and hands it the brain's reply (text + WAV).
 The Fuzzle stands in a room in the page colour, lip-syncs to the WAV and gestures like in the Fuzzle app. No menus, bubbles or buttons.
 
