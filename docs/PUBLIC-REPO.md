@@ -24,7 +24,27 @@ There is **no** `.env`, database URL, API key, or wallet material in this reposi
 
 - Supabase, brain API keys, WalletConnect project secrets (those live in **fuzzle-play** / **fuzzle-ai-hub** env, not here)
 - Private player PII or wallet pairing codes
+- User wallets — the embed does not hold keys; it only renders a Fuzzle and plays WAVs the **parent page** supplies
 - Unreleased stamps — only what is committed on `main` is visible; use private branches until ready
+
+## Can strangers use this to cause harm?
+
+| Concern | Reality |
+| --- | --- |
+| **Steal API keys from the repo** | Audited: no `.env`, no committed tokens; CI only references `secrets.CLOUDFLARE_*` by name. Enable GitHub **secret scanning** on the org (currently off on this repo). |
+| **Steal player accounts / wallets** | No auth in this repo; iframe has no access to Cursor, Supabase, or wallet extensions unless a *host page* connects them. |
+| **Abuse your AI brain (`ai.fuzzleprime.com`)** | `demo.html` uses **public** `POST /chat` and `POST /tts` (no app key, rate-limited on the brain). Production apps (e.g. Fuzzle AI Hub) must use **`POST /v1/chat/completions`** with a **server-side** `FUZZLE_GATEWAY_APP_KEY` — see `fuzzle-ai-package/deploy/BRAIN-SECURITY.md`. Never put that key in this repo or in `NEXT_PUBLIC_*` env vars. |
+| **Host a fake “Fuzzle” site** | They can iframe your embed or mirror bundles (public art). Mitigation: your brand/trust, not repo visibility. Phishing that asks for a seed phrase is a **host-page** problem — don’t ask for wallets inside the embed. |
+| **Burn your GitHub/jsDelivr bandwidth** | Possible at scale; impact is mostly CDN/GitHub, not user DBs. |
+| **Reverse-engineer unreleased content** | Only builds committed to `main` (e.g. `20261230-pub3`) are visible; keep WIP stamps on private branches. |
+
+### Low-sensitivity metadata in builds
+
+`bundles/…/fur/index.json` may include a developer **machine path** in `"source"` (e.g. `/Volumes/...`). That is not a credential; strip it in the next Unity export if you want zero internal paths public.
+
+### Embed `postMessage` hygiene (for *your* sites, not attackers)
+
+Default `origin=*` on the raw embed page accepts messages from any parent. **Production hosts** (hub, play parent, partners) should pass a real `origin=` (as `fuzzle-embed.js` does with `location.origin`). That prevents random sites from driving `fuzzle:load` / `fuzzle:say` in an iframe they embed.
 
 ## Operational checklist
 
