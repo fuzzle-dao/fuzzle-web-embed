@@ -38,7 +38,7 @@
   <div class="side">
     <div class="row">
       <label for="collection">Collection</label>
-      <select id="collection"><option value="fuzzles">Fuzzles</option></select>
+      <select id="collection"><option value="fuzzles">Fuzzles (OGs)</option><option value="lost">Lost Fuzzles</option><option value="stowaways">Stowaways (Dark)</option></select>
       <label for="id">Id</label>
       <input id="id" inputmode="numeric" value="710">
       <button id="load">Load</button>
@@ -74,7 +74,8 @@
   function bubble(cls, text) { var d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text; $('chat').appendChild(d); $('chat').scrollTop = 1e9; return d; }
   function status(s) { $('status').textContent = s || ''; }
 
-  var fz = FuzzleEmbed.mount('#fuzzle', { src: embedSrc, collection: 'fuzzles', id: $('id').value, bg: '#2d2945', room: qs.get('room') || undefined, bundles: qs.get('bundles') || undefined });
+  if (qs.get('collection')) $('collection').value = qs.get('collection');
+  var fz = FuzzleEmbed.mount('#fuzzle', { src: embedSrc, collection: $('collection').value, id: $('id').value, bg: '#2d2945', room: qs.get('room') || undefined, bundles: qs.get('bundles') || undefined });
   fz.on('*', function (e) { if (e.type !== 'fuzzle:progress' && e.type !== 'fuzzle:boot') log(JSON.stringify(e)); });
   fz.on('boot', function (e) { status('Starting the Fuzzle player ' + Math.round(e.progress * 100) + '%'); });
   fz.on('progress', function (e) { status('Fetching Fuzzle #' + e.id + ': ' + e.parts + ' of ' + e.of + ' parts' + (e.totalBytes ? ', ' + (e.bytes / 1048576).toFixed(1) + ' of ' + (e.totalBytes / 1048576).toFixed(1) + ' MB' : '')); });
@@ -82,7 +83,7 @@
   fz.on('speaking', function (e) { if (e.on && !e.audible) status('Speaking without sound: click anywhere on this page once to let the browser play audio.'); });
   fz.on('error', function (e) { status('Error ' + e.code + ': ' + e.message); });
 
-  function load(id) { if (!id) return; $('id').value = id; status('Loading Fuzzle #' + id + '...'); fz.load($('collection').value, id); }
+  function load(id) { if (!id) return; $('id').value = id; status('Loading ' + $('collection').selectedOptions[0].text + ' #' + id + '...'); fz.load($('collection').value, id); }
   $('load').onclick = function () { load($('id').value.trim()); };
   var minted = null;
   $('random').onclick = function () {
@@ -106,7 +107,9 @@
   function talk(text) {
     busy = true; $('send').disabled = true;
     bubble('you', text);
-    var id = String(current ? current.id : $('id').value);
+    // the brain's id: the token id for a Fuzzle, L<id> for a Lost Fuzzle, D<id> for a Stowaway (the app's form)
+    var col = current ? current.collection : $('collection').value;
+    var id = current && current.mintId ? current.mintId : (col === 'lost' ? 'L' : col === 'stowaways' ? 'D' : '') + String(current ? current.id : $('id').value);
     var brain = $('brain').value.replace(/\/+$/, '');
     fz.think(true);
     status('Fuzzle is thinking... (a cold brain can take up to 3 minutes to wake)');
