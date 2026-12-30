@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fuzzle embed demo</title>
 <!-- Revival web embed demo (2026-09-30): a stand-in for the partner's chat page. The PAGE talks to the brain (ai.fuzzleprime.com
-     /chat, then /tts) and hands the reply to the embed with fuzzle-embed.js, exactly as the partner's platform will. -->
+     /chat, then /tts) and hands the reply to the embed with fuzzle-embed.js, exactly as the partner's platform will.
+     LICENSE: Demo and embed are proprietary. Production use requires official Fuzzle property status, a signed partner
+     agreement, eligible NFT-holder display, or written permission — see docs/EMBED-LICENSE.md. -->
 <style>
   :root { --bg: #2d2945; --panel: #37325a; --line: #4a4474; --text: #efeaff; --dim: #b3aad6; --accent: #b99cff; }
   * { box-sizing: border-box; }
@@ -28,12 +30,15 @@
   details { color: var(--dim); font-size: 13px; }
   #log { font: 12px/1.35 ui-monospace, Menlo, monospace; max-height: 180px; overflow: auto; white-space: pre-wrap; background: #231f38; border-radius: 9px; padding: 8px; margin-top: 6px; }
   label { color: var(--dim); font-size: 13px; }
+  .legal { width: 100%; flex-basis: 100%; font-size: 12px; color: var(--dim); padding: 0 4px; margin: 0 0 4px; }
+  .legal a { color: var(--accent); }
   #id { width: 90px; }
   #brain, #embed { width: 100%; }
 </style>
 </head>
 <body>
 <main>
+  <p class="legal">Fuzzle embed demo — proprietary. Not licensed for third-party production use without a <a href="docs/EMBED-LICENSE.md">partner agreement or written permission</a> from Fuzzle DAO.</p>
   <div id="fuzzle"></div>
   <div class="side">
     <div class="row">

@@ -2,6 +2,8 @@
 
 `fuzzle-dao/fuzzle-web-embed` is **public** so CDNs (jsDelivr) can serve the `bundles/` tree for **play.fuzzleprime.com**, the AI hub embed, and partners without a separate blob host.
 
+**IP / license:** Public visibility is not permission to use the embed in your product. See **[EMBED-LICENSE.md](./EMBED-LICENSE.md)** (official sites, signed partners, limited NFT-holder display, or written approval from Fuzzle DAO).
+
 ## What is in this repo
 
 | Content | Sensitive? |
@@ -49,6 +51,7 @@ Default `origin=*` on the raw embed page accepts messages from any parent. **Pro
 ## Operational checklist
 
 - [ ] Confirm leadership/IP OK with public 3D asset distribution (OG + Lost + Stowaways in `pub3`)
+- [ ] Link [EMBED-LICENSE.md](./EMBED-LICENSE.md) from partner onboarding and any external integration docs
 - [ ] Prefer pinned jsDelivr tag `@<commit-sha>` for production if you need immutable CDN (branch `main` updates when you push)
 - [ ] GitHub **Dependabot / secret scanning** enabled on the org (recommended)
 - [ ] Do not commit `.env`, signing keys, or Apple/Google store credentials
